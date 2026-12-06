@@ -4,12 +4,10 @@ import com.flowershop.orderservice.entity.DeliveryType;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.Arrays;
-
 @Getter
 @Setter
 public class DeliveryDto {
-    private DeliveryType deliveryType;
+    private DeliveryType type;
     private String city;
     private String street;
     private String buildingNumber;

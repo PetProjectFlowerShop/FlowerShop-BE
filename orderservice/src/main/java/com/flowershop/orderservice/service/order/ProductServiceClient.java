@@ -19,6 +19,6 @@ public interface ProductServiceClient {
     @PostMapping("/flowers/get-product-price")
     List<BouquetItemResp> checkAndGetProductPrices(@RequestBody List<OrderBouquetRequest> request);
 
-    @PostMapping("/flowers/accessory/get-price")
+    @PostMapping("/flowers/accessories/get-price")
     List<AccessoryItemResp> checkAndGetAccessoryPrices(@RequestBody List<OrderAccessoryRequest> request);
 }

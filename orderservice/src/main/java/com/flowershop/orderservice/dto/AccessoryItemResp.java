@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 @Setter
 public class AccessoryItemResp {
     private long accessoryId;
+    private String imageUrl;
     private BigDecimal accessoryUnitPrice;
     private int quantity;
 }

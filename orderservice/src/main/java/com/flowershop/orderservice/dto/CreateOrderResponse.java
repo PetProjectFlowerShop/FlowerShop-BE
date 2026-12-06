@@ -1,5 +1,7 @@
 package com.flowershop.orderservice.dto;
 
+import com.flowershop.orderservice.entity.OrderStatus;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -8,10 +10,13 @@ import java.util.List;
 
 @Getter
 @Setter
+@Builder
 public class CreateOrderResponse {
     private long orderNumber;
+    private OrderStatus status;
     BigDecimal subTotalOriginalAmount;
-    BigDecimal discountAmount;
+    BigDecimal subTotalDiscountedAmount;
+    BigDecimal discountPromoAmount;
     BigDecimal shippingAmount;
     BigDecimal totalAmount;
 

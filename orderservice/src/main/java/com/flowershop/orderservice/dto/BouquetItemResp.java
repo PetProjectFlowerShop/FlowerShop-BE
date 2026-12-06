@@ -9,10 +9,13 @@ import java.math.BigDecimal;
 @Setter
 public class BouquetItemResp {
     private long productId;
+    private String imageUrl;
+    private String name;
     private BigDecimal originalBouquetPrice;
     private int discountPercent;
 
     private long wrappingId;
+    private  String wrappingName;
     private BigDecimal wrappingPrice;
 
     private int quantity;

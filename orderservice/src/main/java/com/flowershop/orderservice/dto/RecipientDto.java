@@ -6,7 +6,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class RecipientDto {
-    private boolean isAnotherRecipient;
+    private boolean anotherRecipient;
     private String name;
     private String phone;
 }

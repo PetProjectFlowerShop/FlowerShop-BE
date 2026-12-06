@@ -33,9 +33,9 @@ public class CreateOrderRequest {
 
     @Valid
     @NotEmpty(message = "Order must contain at least one item")
-    private List<OrderBouquetRequest> items;
+    private List<OrderBouquetRequest> bouquetList;
 
-    private List<OrderAccessoryRequest> accessories;
+    private List<OrderAccessoryRequest> accessoryList;
 
     private PaymentMethod paymentMethod;
 }

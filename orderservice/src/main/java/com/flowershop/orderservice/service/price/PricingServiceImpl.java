@@ -1,8 +1,6 @@
 package com.flowershop.orderservice.service.price;
 
-import com.flowershop.orderservice.dto.AccessoryItemResp;
-import com.flowershop.orderservice.dto.DeliveryDto;
-import com.flowershop.orderservice.dto.BouquetItemResp;
+import com.flowershop.orderservice.dto.*;
 import com.flowershop.orderservice.entity.DeliveryType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -13,59 +11,57 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class PricingServiceImpl implements PricingService {
-    private final PromoCodeService promoCodeService;
+    @Override
+    public BigDecimal calculateSubtotalDiscounted(List<OrderBouquetResponse> bouquets, List<OrderAccessoryResponse> accessories) {
+        BigDecimal res = BigDecimal.ZERO;
+        for (OrderBouquetResponse bouquet : bouquets) {
+            res = res.add(bouquet.getTotalDiscountedPrice());
+        }
+        for (OrderAccessoryResponse accessory : accessories) {
+            res = res.add(accessory.getTotalPrice());
+        }
+        return res;
+    }
 
     @Override
-    public BigDecimal calculateSubtotal(List<BouquetItemResp> bouquets) {
+    public BigDecimal calculateSubtotalOriginal(List<OrderBouquetResponse> bouquets, List<OrderAccessoryResponse> accessories) {
         BigDecimal res = BigDecimal.ZERO;
-        for (BouquetItemResp bouquet : bouquets) {
-            long prodQuantity = bouquet.getQuantity();
-            res = res.add(bouquet.getOriginalBouquetPrice().add(bouquet.getWrappingPrice())
-                .multiply(BigDecimal.valueOf(prodQuantity)));
+        for (OrderBouquetResponse bouquet : bouquets) {
+            res = res.add(bouquet.getTotalOriginalPrice());
+        }
+        for (OrderAccessoryResponse accessory : accessories) {
+            res = res.add(accessory.getTotalPrice());
         }
         return res;
     }
 
     @Override
     public BigDecimal calculateShippingFee(DeliveryDto delivery) {
-        return delivery.getDeliveryType() == DeliveryType.COURIER ? BigDecimal.valueOf(5) : BigDecimal.ZERO;
+        return delivery.getType() == DeliveryType.COURIER ? BigDecimal.valueOf(5) : BigDecimal.ZERO;
     }
 
     @Override
-    public BigDecimal calculateTotalAmount (BigDecimal subtotal, BigDecimal shipping, BigDecimal discount) {
-        return subtotal.subtract(discount).add(shipping);
+    public BigDecimal calculateTotalAmount (BigDecimal subtotal,
+                                            BigDecimal shipping, BigDecimal promoDiscount) {
+        return subtotal.subtract(promoDiscount).add(shipping);
     }
 
-    public BigDecimal calculateDiscountedBouquetPrice(BouquetItemResp bouquet) {
+    @Override
+    public BigDecimal calculateTotalPriceForBouquetItem(BouquetItemResp bouquet) {
+
+        return bouquet.getOriginalBouquetPrice().add(bouquet.getWrappingPrice()).multiply(BigDecimal.valueOf(bouquet.getQuantity()));
+    }
+
+    @Override
+    public BigDecimal calculateTotalPriceForAccessoryItem(AccessoryItemResp accessory){
+        return accessory.getAccessoryUnitPrice().multiply(BigDecimal.valueOf(accessory.getQuantity()));
+    }
+
+    @Override
+    public BigDecimal calculateTotalDiscountedBouquetItemPrice(BouquetItemResp bouquet) {
         return bouquet.getOriginalBouquetPrice()
-            .multiply(BigDecimal.valueOf(bouquet.getDiscountPercent()/100D));
+            .multiply(BigDecimal.valueOf(bouquet.getQuantity()))
+            .multiply(BigDecimal.valueOf(1D - bouquet.getDiscountPercent()/100D))
+            .add(bouquet.getWrappingPrice());
     }
-
-    public static BigDecimal calculateTotalDiscountWithoutPromo(List<BouquetItemResp> bouquets) {
-        BigDecimal discount = BigDecimal.ZERO;
-        for (BouquetItemResp bouquet : bouquets) {
-            discount = discount
-                .add(bouquet.getOriginalBouquetPrice()
-                .multiply(BigDecimal.valueOf((double)bouquet.getDiscountPercent()/100D))
-                .multiply(BigDecimal.valueOf(bouquet.getQuantity())));
-        }
-        return discount;
-    }
-
-//    public static void main(String[] args) {
-//        BouquetItemResp bouquet1 = new BouquetItemResp();
-//        bouquet1.setQuantity(2);
-//        bouquet1.setDiscountPercent(23);
-//        bouquet1.setOriginalBouquetPrice(BigDecimal.valueOf(100));
-//
-//        BouquetItemResp bouquet2 = new BouquetItemResp();
-//        bouquet2.setQuantity(2);
-//        bouquet2.setDiscountPercent(20);
-//        bouquet2.setOriginalBouquetPrice(BigDecimal.valueOf(200));
-//
-//        List<BouquetItemResp> bouquets = List.of(bouquet2, bouquet1);
-//
-//        System.out.println(calculateTotalDiscountWithoutPromo(bouquets));
-//    }
-
 }

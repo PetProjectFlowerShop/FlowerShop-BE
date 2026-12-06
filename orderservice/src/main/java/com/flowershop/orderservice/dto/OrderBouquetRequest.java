@@ -8,7 +8,7 @@ import lombok.ToString;
 @Setter
 @ToString
 public class OrderBouquetRequest {
-    private long bouquetId;
+    private long productId;
     private long wrappingId;
     private int quantity;
 }

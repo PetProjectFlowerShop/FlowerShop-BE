@@ -1,12 +1,11 @@
 package com.flowershop.productservice.service.product;
 
+import com.flowershop.productservice.constants.APIErrorMessage;
 import com.flowershop.productservice.entity.WrappingOption;
-import com.flowershop.productservice.exceptions.WrappingNotFoundException;
+import com.flowershop.productservice.exceptions.NotFoundException;
 import com.flowershop.productservice.repository.WrappingOptionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -15,7 +14,6 @@ public class WrappingOptionService {
 
     public WrappingOption getWrappingById(long id) {
         return wrappingOptionRepository.findById(id).orElseThrow(()
-            -> new WrappingNotFoundException("Wrapping with id: " + id + " doesnt exist"));
+            -> new NotFoundException(APIErrorMessage.WRAPPING_NOT_FOUND_BY_ID.getMessage(id)));
     }
-
 }

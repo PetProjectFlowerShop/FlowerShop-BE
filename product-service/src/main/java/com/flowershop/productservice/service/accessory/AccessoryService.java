@@ -1,5 +1,6 @@
 package com.flowershop.productservice.service.accessory;
 
+import com.flowershop.productservice.constants.APIErrorMessage;
 import com.flowershop.productservice.dto.orderservice.AccessoryItemRequest;
 import com.flowershop.productservice.dto.orderservice.AccessoryItemResponse;
 import com.flowershop.productservice.entity.Accessory;
@@ -26,7 +27,7 @@ public class AccessoryService {
 
     public Accessory getAccessoryById (long id) {
         return accessoryRepository.findById(id)
-            .orElseThrow(() -> new NotFoundException("Accessory id : " + id + " not found"));
+            .orElseThrow(() -> new NotFoundException(APIErrorMessage.ACCESSORY_NOT_FOUND_BY_ID.message));
     }
 
     public List<AccessoryItemResponse> getAccessoriesPrices(List<AccessoryItemRequest> request) {
@@ -35,7 +36,6 @@ public class AccessoryService {
             Accessory accessory = getAccessoryById(item.getAccessoryId());
             AccessoryItemResponse accessoryItemResponse = mapper.mapAccessoryToAccessoryItemResp(accessory, item.getQuantity());
             response.add(accessoryItemResponse);
-
         }
         return response;
     }

@@ -2,7 +2,6 @@ package com.flowershop.productservice.exception;
 
 import com.flowershop.productservice.exceptions.InsufficientStockException;
 import com.flowershop.productservice.exceptions.NotFoundException;
-import com.flowershop.productservice.exceptions.WrappingNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -91,15 +90,9 @@ public class GlobalExceptionHandler {
             .body(error(ex.getMessage(), Collections.emptyMap()));
     }
 
-    @ExceptionHandler(WrappingNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleWrappingNotFoundException(WrappingNotFoundException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-            .body(error(ex.getMessage(), Collections.emptyMap()));
-    }
-
     @ExceptionHandler(InsufficientStockException.class)
-    public ResponseEntity<ErrorResponse> handleWrappingNotFoundException(InsufficientStockException ex) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+    public ResponseEntity<ErrorResponse> handleInsufficientStockException(InsufficientStockException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
             .body(error(ex.getMessage(), Collections.emptyMap()));
     }
 

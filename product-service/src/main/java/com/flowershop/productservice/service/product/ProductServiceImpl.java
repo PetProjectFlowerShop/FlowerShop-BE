@@ -113,8 +113,8 @@ public class ProductServiceImpl implements ProductService {
     public void updateProductQuantity(Product product, int quantity) {
         int currentQuantity = product.getQuantity() - quantity;
         if (currentQuantity < 0) {
-            throw new InsufficientStockException(String.format("Insufficient stock for product ID %d. Requested: %d, available: %d.",
-                product.getId(), quantity, product.getQuantity()));
+            throw new InsufficientStockException(APIErrorMessage
+                .INSUFFICIENT_STOCK_EXCEPTION.getMessage(product.getId(), quantity, product.getQuantity()));
         }
         product.setQuantity(currentQuantity);
         productRepository.save(product);

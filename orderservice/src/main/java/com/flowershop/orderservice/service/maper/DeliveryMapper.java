@@ -12,7 +12,7 @@ public class DeliveryMapper {
     public Delivery mapDeliveryDtotoDelivery(DeliveryDto deliveryDto, Order order) {
         return Delivery.builder()
             .order(order)
-            .type(deliveryDto.getDeliveryType())
+            .type(deliveryDto.getType())
             .city(deliveryDto.getCity())
             .street(deliveryDto.getStreet())
             .buildingNumber(deliveryDto.getBuildingNumber())

@@ -1,12 +1,13 @@
 package com.flowershop.orderservice.service.maper;
 
-import com.flowershop.orderservice.dto.CreateOrderRequest;
+import com.flowershop.orderservice.dto.*;
 import com.flowershop.orderservice.entity.Order;
 import com.flowershop.orderservice.entity.OrderStatus;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class OrderMapper {
@@ -31,6 +32,25 @@ public class OrderMapper {
             .totalAmount(totalAmount)
             .paymentMethod(request.getPaymentMethod())
             .createdAt(LocalDateTime.now())
+            .build();
+    }
+
+    public CreateOrderResponse mapOrderToOrderResponse(Order order, BigDecimal subTotalOriginalAmount, RecipientDto recipient, CustomerDto customer,
+                                                       DeliveryDto delivery, List<OrderBouquetResponse> bouquets,
+                                                       List<OrderAccessoryResponse> accessories) {
+        return CreateOrderResponse.builder()
+            .orderNumber(order.getId())
+            .status(order.getStatus())
+            .subTotalOriginalAmount(subTotalOriginalAmount)
+            .subTotalDiscountedAmount(order.getSubtotalAmount())
+            .discountPromoAmount(order.getDiscountAmount())
+            .shippingAmount(order.getShippingAmount())
+            .totalAmount(order.getTotalAmount())
+            .customer(customer)
+            .recipient(recipient)
+            .delivery(delivery)
+            .bouquets(bouquets)
+            .accessories(accessories)
             .build();
     }
 }
