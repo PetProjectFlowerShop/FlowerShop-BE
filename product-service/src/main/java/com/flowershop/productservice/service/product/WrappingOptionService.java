@@ -2,7 +2,7 @@ package com.flowershop.productservice.service.product;
 
 import com.flowershop.productservice.constants.APIErrorMessage;
 import com.flowershop.productservice.entity.WrappingOption;
-import com.flowershop.productservice.exceptions.NotFoundException;
+import com.flowershop.productservice.exception.NotFoundException;
 import com.flowershop.productservice.repository.WrappingOptionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

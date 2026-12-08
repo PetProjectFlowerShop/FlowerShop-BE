@@ -1,4 +1,4 @@
-package com.flowershop.productservice.exceptions;
+package com.flowershop.productservice.exception;
 
 public class InsufficientStockException extends RuntimeException {
     public InsufficientStockException (String message) {

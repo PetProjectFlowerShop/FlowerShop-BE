@@ -4,7 +4,7 @@ import com.flowershop.productservice.constants.APIErrorMessage;
 import com.flowershop.productservice.dto.orderservice.AccessoryItemRequest;
 import com.flowershop.productservice.dto.orderservice.AccessoryItemResponse;
 import com.flowershop.productservice.entity.Accessory;
-import com.flowershop.productservice.exceptions.NotFoundException;
+import com.flowershop.productservice.exception.NotFoundException;
 import com.flowershop.productservice.mapper.AccessoryMapper;
 import com.flowershop.productservice.repository.AccessoryRepository;
 import lombok.RequiredArgsConstructor;
