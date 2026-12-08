@@ -12,13 +12,13 @@ import java.util.List;
 @Setter
 @Builder
 public class CreateOrderResponse {
-    private long orderNumber;
+    private long orderId;
     private OrderStatus status;
-    BigDecimal subTotalOriginalAmount;
-    BigDecimal subTotalDiscountedAmount;
-    BigDecimal discountPromoAmount;
-    BigDecimal shippingAmount;
-    BigDecimal totalAmount;
+    private BigDecimal subTotalOriginalAmount;
+    private BigDecimal subTotalDiscountedAmount;
+    private BigDecimal discountPromoAmount;
+    private BigDecimal shippingAmount;
+    private BigDecimal totalAmount;
 
     private CustomerDto customer;
     private RecipientDto recipient;

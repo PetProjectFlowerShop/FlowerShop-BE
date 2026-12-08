@@ -39,7 +39,7 @@ public class OrderMapper {
                                                        DeliveryDto delivery, List<OrderBouquetResponse> bouquets,
                                                        List<OrderAccessoryResponse> accessories) {
         return CreateOrderResponse.builder()
-            .orderNumber(order.getId())
+            .orderId(order.getId())
             .status(order.getStatus())
             .subTotalOriginalAmount(subTotalOriginalAmount)
             .subTotalDiscountedAmount(order.getSubtotalAmount())
