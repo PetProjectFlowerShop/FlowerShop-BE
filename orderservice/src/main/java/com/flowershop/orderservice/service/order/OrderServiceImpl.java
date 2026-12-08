@@ -9,6 +9,7 @@ import com.flowershop.orderservice.service.price.PricingService;
 import com.flowershop.orderservice.service.price.PromoCodeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -27,6 +28,7 @@ public class OrderServiceImpl implements OrderService {
     private final ItemMapper itemMapper;
 
     @Override
+    @Transactional
     public CreateOrderResponse createOrder(CreateOrderRequest request) {
         List<BouquetItemResp> bouquetItemResps = getBouquetsInfo(request.getBouquetList());
         List<AccessoryItemResp> accessoryItemResps = getAccessoriesInfo(request.getAccessoryList());

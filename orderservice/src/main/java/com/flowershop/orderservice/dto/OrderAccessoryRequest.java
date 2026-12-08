@@ -6,6 +6,6 @@ import lombok.Setter;
 @Getter
 @Setter
 public class OrderAccessoryRequest {
-    private long AccessoryId;
+    private long accessoryId;
     private int quantity;
 }

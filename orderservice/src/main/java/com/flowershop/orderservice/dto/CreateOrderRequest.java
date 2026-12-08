@@ -24,7 +24,6 @@ public class CreateOrderRequest {
     @NotNull(message = "Greeting card details are required")
     private GreetingCardDto greetingCard;
 
-
     @Valid
     @NotNull(message = "Delivery details are required")
     private DeliveryDto delivery;
@@ -37,5 +36,6 @@ public class CreateOrderRequest {
 
     private List<OrderAccessoryRequest> accessoryList;
 
+    @NotNull(message = "Payment method is required")
     private PaymentMethod paymentMethod;
 }
