@@ -1,4 +1,4 @@
-package com.flowershop.orderservice.service.maper;
+package com.flowershop.orderservice.maper;
 
 import com.flowershop.orderservice.dto.DeliveryDto;
 import com.flowershop.orderservice.entity.Delivery;
