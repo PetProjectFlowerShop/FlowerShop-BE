@@ -11,5 +11,5 @@ public interface PromoCodeService {
      * @param subtotal order subtotal
      * @return discount amount
      */
-    BigDecimal calculateDiscount(String promoCode, BigDecimal subtotal);
+    BigDecimal calculatePromoDiscount(String promoCode, BigDecimal subtotal);
 }

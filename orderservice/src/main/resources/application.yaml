@@ -11,3 +11,11 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+
+product:
+  service:
+    url: ${PRODUCT_SERVICE_URL}
+
+app:
+  discount:
+    promo: ${PROMO_CODE}

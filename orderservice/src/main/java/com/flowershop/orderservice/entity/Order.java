@@ -12,10 +12,8 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -26,6 +24,7 @@ import java.util.List;
 @NoArgsConstructor
 @Getter
 @Setter
+@Builder
 @Table(name = "orders")
 public class Order {
     @Id
@@ -33,9 +32,6 @@ public class Order {
     private Long id;
     @Column(name = "user_id")
     private Long userId;
-
-    @Column(name = "accessory_id")
-    private Long accessoryId;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "order_status", nullable = false)
