@@ -34,4 +34,5 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
     List<Product> findAllByIdIn(Collection<Long> ids);
 
     boolean existsById(@NonNull Long id);
+
 }
