@@ -42,8 +42,7 @@ public class ProductImageController {
     @PatchMapping("/{productId}/images/{imageId}/main")
     @PreAuthorize("hasRole('ADMIN')")
     public ProductImageResponse setMainImage(@PathVariable("productId") Long productId,
-                             @PathVariable("imageId") Long imageId) {
-       return productImageService.setMainImage(productId, imageId);
+                                             @PathVariable("imageId") Long imageId) {
+        return productImageService.setMainImage(productId, imageId);
     }
-
 }
