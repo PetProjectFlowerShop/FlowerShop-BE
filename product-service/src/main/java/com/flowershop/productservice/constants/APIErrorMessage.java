@@ -14,8 +14,10 @@ public enum APIErrorMessage {
     COLOR_NOT_FOUND_BY_ID("Not found color  by id: %s"),
     BOUQUET_TYPE_NOT_FOUND_BY_ID("Not found bouquet type by id: %s"),
     OCCASION_NOT_FOUND_BY_ID("Not found occasion by id: %s"),
-    IDS_REQUIRED_ERROR ("Parameter 'ids' must contain at least one valid ID");
-
+    IDS_REQUIRED_ERROR ("Parameter 'ids' must contain at least one valid ID"),
+    WRAPPING_NOT_FOUND_BY_ID("Not found wrapping by id : %s"),
+    ACCESSORY_NOT_FOUND_BY_ID("Not found accessory by id : %s"),
+    INSUFFICIENT_STOCK_EXCEPTION("Insufficient stock for product ID %d. Requested: %d, available: %d.");
     public final String message;
 
     public String getMessage(Object... args) {
