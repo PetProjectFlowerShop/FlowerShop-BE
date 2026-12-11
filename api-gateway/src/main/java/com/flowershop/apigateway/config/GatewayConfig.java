@@ -29,8 +29,8 @@ public class GatewayConfig {
                 .route("productservice", r -> r.path("/flowers/**")
                         .filters(f -> f.filter(accessFilter))
                         .uri(catalogServiceUrl))
-                .route("orderservice", r -> r.path("orders/**")
-                        .filters(f -> f.filter(accessFilter))
+                .route("orderservice", r -> r.path("/orders/**")
+//                        .filters(f -> f.filter(accessFilter))
                         .uri(orderServiceUrl))
                 .build();
     }
