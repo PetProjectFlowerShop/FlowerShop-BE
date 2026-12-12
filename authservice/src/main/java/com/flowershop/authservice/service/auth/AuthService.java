@@ -18,6 +18,7 @@ import com.flowershop.authservice.utils.JwtUtils;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -36,32 +37,36 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
-        if (userRepository.existsByEmail(request.getEmail())) {
+        String normalizedEmail = normalizeEmail(request.getEmail());
+
+        if (userRepository.existsByEmail(normalizedEmail)) {
             throw new EmailAlreadyExistsException(
                 String.format("Email '%s' is already registered",
-                    request.getEmail()));
+                    normalizedEmail));
         }
 
         User user = User.builder()
-            .email(request.getEmail())
+            .email(normalizedEmail)
             .password(passwordEncoder.encode(request.getPassword()))
             .authProvider(AuthProvider.LOCAL)
             .role(Role.ROLE_USER)
             .isMarketingAllowed(request.getIsMarketingAllow())
             .build();
         userRepository.save(user);
-        return new AuthResponse(jwtUtils.generateToken(user.getEmail(), user.getRole().name()));
+        return new AuthResponse(jwtUtils.generateToken(normalizedEmail, user.getRole().name()));
     }
 
     public LoginResponseDto login(LoginRequest request) {
-        User user = userRepository.findByEmail(request.getEmail())
+        String normalizedEmail = normalizeEmail(request.getEmail());
+
+        User user = userRepository.findByEmail(normalizedEmail)
             .orElseThrow(() -> new NotFoundException(
-                ApiErrorMessage.USER_NOT_FOUND_BY_EMAIL.getMessage(request.getEmail())));
+                ApiErrorMessage.USER_NOT_FOUND_BY_EMAIL.getMessage(normalizedEmail)));
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new BadCredentialsException(ApiErrorMessage.INVALID_PASSWORD.getMessage(request.getEmail()));
+            throw new BadCredentialsException(ApiErrorMessage.INVALID_PASSWORD.getMessage(normalizedEmail));
         }
 
-        String jwtToken = jwtUtils.generateToken(request.getEmail(), user.getRole().name());
+        String jwtToken = jwtUtils.generateToken(normalizedEmail, user.getRole().name());
         return new LoginResponseDto(jwtToken, user.getRole().name());
 
     }
@@ -92,5 +97,9 @@ public class AuthService {
             .build();
         userRepository.save(newUser);
         return new AuthResponse(jwtUtils.generateToken(newUser.getEmail(), newUser.getRole().name()));
+    }
+
+    private String normalizeEmail(String email) {
+        return email == null ? null : email.trim().toLowerCase(Locale.ROOT);
     }
 }
