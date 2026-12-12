@@ -22,8 +22,8 @@ public class RateLimitingService {
         Integer attempts = attemptsCache.getIfPresent(key);
         return attempts != null && attempts >= MAX_ATTEMPTS;
     }
+
     public void resetAttempts(String key){
         attemptsCache.invalidate(key);
     }
-
 }
