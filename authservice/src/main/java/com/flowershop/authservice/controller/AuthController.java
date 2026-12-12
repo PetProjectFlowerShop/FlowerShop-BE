@@ -41,7 +41,7 @@ public class AuthController {
     @PostMapping("/password-recovery/request")
     @ResponseStatus(HttpStatus.OK)
     public void requestPasswordRecovery(@Valid @RequestBody PasswordRecoveryRequest request) {
-        passwordRecoveryService.requestPasswordRecovery(request.email());
+        passwordRecoveryService.requestPasswordRecovery(request);
     }
 
     @PostMapping("/password-recovery/confirm")

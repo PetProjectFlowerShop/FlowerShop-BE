@@ -1,8 +1,8 @@
 package com.flowershop.authservice.service.auth;
 
+import com.flowershop.authservice.dto.auth.PasswordRecoveryRequest;
 import com.flowershop.authservice.dto.auth.PasswordResetDto;
 import com.flowershop.authservice.entity.User;
-import com.flowershop.authservice.exceptions.EmailNotRegisteredException;
 import com.flowershop.authservice.exceptions.TokenNoValidException;
 import com.flowershop.authservice.repository.UserRepository;
 import com.flowershop.authservice.utils.TokenEncryption;
@@ -14,6 +14,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
@@ -31,9 +32,11 @@ public class PasswordRecoveryService {
     @Value("${app.password.recovery.path}")
     private String passwordRecoveryPath;
 
-    public void requestPasswordRecovery(String email){
+    public void requestPasswordRecovery(PasswordRecoveryRequest request){
+        String email = normalizeEmail(request.email());
+
         if(!userRepository.existsByEmail(email)){
-            throw new EmailNotRegisteredException(email);
+           return;
         }
 
         String token = UUID.randomUUID().toString();
@@ -55,5 +58,9 @@ public class PasswordRecoveryService {
         User user = userRepository.findUserByEmail(email);
         user.setPassword(bCryptPasswordEncoder.encode(newPassword));
         userRepository.save(user);
+    }
+
+    private String normalizeEmail(String email) {
+        return email == null ? null : email.trim().toLowerCase(Locale.ROOT);
     }
 }

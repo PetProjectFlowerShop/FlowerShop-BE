@@ -63,12 +63,6 @@ public class GlobalExceptionHandler {
     }
 
     //404 Not Found
-    @ExceptionHandler(EmailNotRegisteredException.class)
-    public ResponseEntity<Map<String, Object>> handleEmailNotRegisteredException(EmailNotRegisteredException ex) {
-        Map<String, Object> response = prepareErrorResponse(HttpStatus.NOT_FOUND, "Not Found", ex.getMessage());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-    }
-
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleNotFoundException(NotFoundException ex) {
         Map<String, Object> response = prepareErrorResponse(HttpStatus.NOT_FOUND, "Not Found", ex.getMessage());

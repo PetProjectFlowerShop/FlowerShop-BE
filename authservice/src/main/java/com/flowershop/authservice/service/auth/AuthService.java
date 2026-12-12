@@ -17,13 +17,11 @@ import com.flowershop.authservice.repository.UserRepository;
 import com.flowershop.authservice.utils.JwtUtils;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -41,9 +39,7 @@ public class AuthService {
         String normalizedEmail = normalizeEmail(request.getEmail());
 
         if (userRepository.existsByEmail(normalizedEmail)) {
-            throw new EmailAlreadyExistsException(
-                String.format("Email '%s' is already registered",
-                    normalizedEmail));
+            throw new EmailAlreadyExistsException(normalizedEmail);
         }
 
         User user = User.builder()
