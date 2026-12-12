@@ -3,7 +3,6 @@ package com.flowershop.authservice.service.auth;
 import com.flowershop.authservice.dto.auth.AuthResponse;
 import com.flowershop.authservice.dto.auth.GoogleLoginOrRegisterDTO;
 import com.flowershop.authservice.dto.auth.RegisterRequest;
-import com.flowershop.authservice.exceptions.constrains.ApiErrorMessage;
 import com.flowershop.authservice.dto.auth.LoginRequest;
 import com.flowershop.authservice.dto.auth.LoginResponseDto;
 import com.flowershop.authservice.entity.User;
@@ -12,17 +11,17 @@ import com.flowershop.authservice.entity.Role;
 import com.flowershop.authservice.exceptions.BadCredentialsException;
 import com.flowershop.authservice.exceptions.EmailAlreadyExistsException;
 import com.flowershop.authservice.exceptions.InvalidGoogleTokenException;
-import com.flowershop.authservice.exceptions.NotFoundException;
+import com.flowershop.authservice.exceptions.TooManyAttemptsException;
+import com.flowershop.authservice.exceptions.constrains.ApiErrorMessage;
 import com.flowershop.authservice.repository.UserRepository;
 import com.flowershop.authservice.utils.JwtUtils;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -33,37 +32,53 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
     private final GoogleAuthService googleAuthService;
+    private final RateLimitingService rateLimitingService;
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
-        if (userRepository.existsByEmail(request.getEmail())) {
-            throw new EmailAlreadyExistsException(
-                String.format("Email '%s' is already registered",
-                    request.getEmail()));
+        String normalizedEmail = normalizeEmail(request.getEmail());
+
+        if (userRepository.existsByEmail(normalizedEmail)) {
+            throw new EmailAlreadyExistsException(normalizedEmail);
         }
 
         User user = User.builder()
-            .email(request.getEmail())
+            .email(normalizedEmail)
             .password(passwordEncoder.encode(request.getPassword()))
             .authProvider(AuthProvider.LOCAL)
             .role(Role.ROLE_USER)
             .isMarketingAllowed(request.getIsMarketingAllow())
             .build();
         userRepository.save(user);
-        return new AuthResponse(jwtUtils.generateToken(user.getEmail(), user.getRole().name()));
+        return new AuthResponse(jwtUtils.generateToken(normalizedEmail, user.getRole().name()));
     }
 
     public LoginResponseDto login(LoginRequest request) {
-        User user = userRepository.findByEmail(request.getEmail())
-            .orElseThrow(() -> new NotFoundException(
-                ApiErrorMessage.USER_NOT_FOUND_BY_EMAIL.getMessage(request.getEmail())));
-        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new BadCredentialsException(ApiErrorMessage.INVALID_PASSWORD.getMessage(request.getEmail()));
+        String email = normalizeEmail(request.getEmail());
+
+        if (rateLimitingService.isBlocked(email)) {
+            throw new TooManyAttemptsException();
         }
 
-        String jwtToken = jwtUtils.generateToken(request.getEmail(), user.getRole().name());
-        return new LoginResponseDto(jwtToken, user.getRole().name());
+        User user = userRepository.findByEmail(email)
+            .orElseThrow(() -> failedLogin(email));
 
+        if (user.getPassword() == null ||
+            !passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            throw failedLogin(email);
+        }
+
+        rateLimitingService.resetAttempts(email);
+
+        String role = user.getRole().name();
+        String jwtToken = jwtUtils.generateToken(email, role);
+
+        return new LoginResponseDto(jwtToken, role);
+    }
+
+    private BadCredentialsException failedLogin(String email) {
+        rateLimitingService.recordFailedAttempts(email);
+        return new BadCredentialsException(ApiErrorMessage.INVALID_CREDENTIALS.getMessage());
     }
 
     @Transactional
@@ -92,5 +107,9 @@ public class AuthService {
             .build();
         userRepository.save(newUser);
         return new AuthResponse(jwtUtils.generateToken(newUser.getEmail(), newUser.getRole().name()));
+    }
+
+    private String normalizeEmail(String email) {
+        return email == null ? null : email.trim().toLowerCase(Locale.ROOT);
     }
 }
