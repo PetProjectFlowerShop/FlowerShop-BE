@@ -21,17 +21,22 @@ public class GatewayConfig {
     @Value("${order.service.url}")
     private String orderServiceUrl;
 
+    @Value("${user.service.url}")
+    private String userServiceUrl;
+
     @Bean
     RouteLocator routeLocator(RouteLocatorBuilder builder) {
         return builder.routes()
-                .route("authservice", r -> r.path("/auth/**")
-                        .uri(authServiceUrl))
-                .route("productservice", r -> r.path("/flowers/**")
-                        .filters(f -> f.filter(accessFilter))
-                        .uri(catalogServiceUrl))
-                .route("orderservice", r -> r.path("/orders/**")
+            .route("authservice", r -> r.path("/auth/**")
+                .uri(authServiceUrl))
+            .route("productservice", r -> r.path("/flowers/**")
+                .filters(f -> f.filter(accessFilter))
+                .uri(catalogServiceUrl))
+            .route("orderservice", r -> r.path("/orders/**")
 //                        .filters(f -> f.filter(accessFilter))
-                        .uri(orderServiceUrl))
-                .build();
+                .uri(orderServiceUrl))
+            .route("userservice", r -> r.path("/users/**")
+                .uri(userServiceUrl))
+            .build();
     }
 }
