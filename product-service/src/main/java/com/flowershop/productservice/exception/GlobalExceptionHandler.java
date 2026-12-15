@@ -8,13 +8,13 @@ import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.security.web.firewall.RequestRejectedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingPathVariableException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import java.time.LocalDateTime;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -22,108 +22,223 @@ import java.util.Map;
 @Slf4j
 public class GlobalExceptionHandler {
 
-    //400 BadRequest
+    // 400 Bad Request
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse> handleValidationException(MethodArgumentNotValidException ex) {
+    public ResponseEntity<Map<String, Object>> handleValidationException(
+        MethodArgumentNotValidException ex) {
+
         Map<String, String> errors = new HashMap<>();
+
         ex.getBindingResult().getFieldErrors().forEach(error ->
             errors.put(error.getField(), error.getDefaultMessage()));
+
         ex.getBindingResult().getGlobalErrors().forEach(error ->
             errors.put(error.getObjectName(), error.getDefaultMessage()));
-        return ResponseEntity.badRequest().body(error("Validation failed", errors));
+
+        return ResponseEntity.badRequest().body(
+            prepareErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                "Validation Failed",
+                errors
+            )
+        );
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
-    public ResponseEntity<ErrorResponse> handleMissingParams(MissingServletRequestParameterException ex) {
-        String errorMessage = String.format("Parameter '%s' of type '%s' is required",
-            ex.getParameterName(),
-            ex.getParameterType());
-        Map<String, String> details = new HashMap<>();
+    public ResponseEntity<Map<String, Object>> handleMissingParams(
+        MissingServletRequestParameterException ex) {
+
+        Map<String, Object> details = new HashMap<>();
         details.put("requiredParameter", ex.getParameterName());
         details.put("expectedType", ex.getParameterType());
-        return ResponseEntity.badRequest().body(error(errorMessage, details));
+
+        return ResponseEntity.badRequest().body(
+            prepareErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                "Missing Request Parameter",
+                details
+            )
+        );
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException ex) {
-        return ResponseEntity.badRequest().body(error(ex.getMessage(), Collections.emptyMap()));
+    public ResponseEntity<Map<String, Object>> handleIllegalArgument(
+        IllegalArgumentException ex) {
+
+        return ResponseEntity.badRequest().body(
+            prepareErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                "Invalid Argument",
+                ex.getMessage()
+            )
+        );
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<ErrorResponse> handleTypeMismatchException(MethodArgumentTypeMismatchException ex) {
-        String message = String.format("Failed to convert property '%s' with value '%s' to required type '%s'.",
+    public ResponseEntity<Map<String, Object>> handleTypeMismatchException(
+        MethodArgumentTypeMismatchException ex) {
+
+        String message = String.format(
+            "Failed to convert property '%s' with value '%s' to required type '%s'.",
             ex.getName(),
             ex.getValue(),
-            ex.getRequiredType() != null ? ex.getRequiredType().getSimpleName() : "unknown"
+            ex.getRequiredType() != null
+                ? ex.getRequiredType().getSimpleName()
+                : "unknown"
         );
-        return ResponseEntity.badRequest().body(error(message, Collections.emptyMap()));
+
+        return ResponseEntity.badRequest().body(
+            prepareErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                "Type Mismatch",
+                message
+            )
+        );
+    }
+
+    @ExceptionHandler(MissingPathVariableException.class)
+    public ResponseEntity<Map<String, Object>> handleMissingPathVariable(
+        MissingPathVariableException ex) {
+
+        return ResponseEntity.badRequest().body(
+            prepareErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                "Missing Path Variable",
+                ex.getMessage()
+            )
+        );
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ErrorResponse> handleHttpMessageNotReadable(HttpMessageNotReadableException ex) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-            .body(error(ex.getMessage(), Collections.emptyMap()));
+    public ResponseEntity<Map<String, Object>> handleHttpMessageNotReadable(
+        HttpMessageNotReadableException ex) {
+
+        return ResponseEntity.badRequest().body(
+            prepareErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                "Malformed Request Body",
+                ex.getMessage()
+            )
+        );
     }
 
     @ExceptionHandler(RequestRejectedException.class)
-    public ResponseEntity<ErrorResponse> handleRequestRejected(RequestRejectedException ex) {
-        Map<String, String> details = new HashMap<>();
-        details.put("rejectedRequest", ex.getMessage());
-        return ResponseEntity.badRequest().body(error("Invalid request parameters", details));
+    public ResponseEntity<Map<String, Object>> handleRequestRejected(
+        RequestRejectedException ex) {
+
+        return ResponseEntity.badRequest().body(
+            prepareErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                "Invalid Request Parameters",
+                ex.getMessage()
+            )
+        );
     }
 
-    //401 Unauthorized
+    // 401 / 403 Unauthorized / Forbidden
     @ExceptionHandler(AuthorizationDeniedException.class)
-    public ResponseEntity<ErrorResponse> handleAuthorizationDeniedException(
+    public ResponseEntity<Map<String, Object>> handleAuthorizationDeniedException(
         AuthorizationDeniedException ex) {
+
         log.warn("Access denied: {}", ex.getMessage());
-        return ResponseEntity.status(HttpStatus.FORBIDDEN)
-            .body(error("Access denied", Collections.emptyMap()));
+
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+            prepareErrorResponse(
+                HttpStatus.FORBIDDEN,
+                "Forbidden",
+                "Access denied"
+            )
+        );
     }
 
-    //404 Not Found
+    // 404 Not Found
     @ExceptionHandler(NotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleNotFoundException(NotFoundException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-            .body(error(ex.getMessage(), Collections.emptyMap()));
-    }
+    public ResponseEntity<Map<String, Object>> handleNotFoundException(
+        NotFoundException ex) {
 
-    @ExceptionHandler(InsufficientStockException.class)
-    public ResponseEntity<ErrorResponse> handleInsufficientStockException(InsufficientStockException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-            .body(error(ex.getMessage(), Collections.emptyMap()));
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
+            prepareErrorResponse(
+                HttpStatus.NOT_FOUND,
+                "Not Found",
+                ex.getMessage()
+            )
+        );
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<Map<String, Object>> handleNoResourceFound(NoResourceFoundException ex) {
-        Map<String, Object> body = Map.of(
-            "status", HttpStatus.NOT_FOUND.value(),
-            "error", "Resource Not Found",
-            "message", "The requested path '" + ex.getResourcePath() + "' was not found on this server",
-            "timestamp", LocalDateTime.now()
+    public ResponseEntity<Map<String, Object>> handleNoResourceFound(
+        NoResourceFoundException ex) {
+
+        String message = "The requested path '" +
+            ex.getResourcePath() +
+            "' was not found on this server";
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
+            prepareErrorResponse(
+                HttpStatus.NOT_FOUND,
+                "Resource Not Found",
+                message
+            )
         );
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+    }
+
+    // 409 Conflict
+    @ExceptionHandler(InsufficientStockException.class)
+    public ResponseEntity<Map<String, Object>> handleInsufficientStockException(
+        InsufficientStockException ex) {
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(
+            prepareErrorResponse(
+                HttpStatus.CONFLICT,
+                "Insufficient Stock",
+                ex.getMessage()
+            )
+        );
     }
 
     // 405 Method Not Allowed
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    public ResponseEntity<ErrorResponse> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
-        Map<String, String> details = new HashMap<>();
+    public ResponseEntity<Map<String, Object>> handleMethodNotSupported(
+        HttpRequestMethodNotSupportedException ex) {
+
+        Map<String, Object> details = new HashMap<>();
         details.put("method", ex.getMethod());
-        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
-            .body(error(ex.getMessage(), details));
+
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).body(
+            prepareErrorResponse(
+                HttpStatus.METHOD_NOT_ALLOWED,
+                "Method Not Allowed",
+                details
+            )
+        );
     }
 
-    //500 Internal Server Error
+    // 500 Internal Server Error
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> handleAll(Exception ex) {
+    public ResponseEntity<Map<String, Object>> handleAll(Exception ex) {
         log.error("Internal server error caught: ", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
-            error("Internal server error", Collections.emptyMap()));
+            prepareErrorResponse(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "Internal Server Error",
+                "An unexpected error occurred"
+            )
+        );
     }
 
+    // Common Error Response
+    private Map<String, Object> prepareErrorResponse(
+        HttpStatus status,
+        String error,
+        Object message) {
 
-    private ErrorResponse error(String message, Map<String, String> details) {
-        return new ErrorResponse(message, details, LocalDateTime.now());
+        Map<String, Object> response = new HashMap<>();
+
+        response.put("timestamp", LocalDateTime.now());
+        response.put("status", status.value());
+        response.put("error", error);
+        response.put("message", message);
+
+        return response;
     }
 }
