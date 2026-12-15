@@ -14,10 +14,12 @@ graph TD
     B -->|/auth/**| E[Auth Service]
     B --> |/flowers/**| C[Product Service]
     B --> |/orders/**| F[Order Service]
+    B --> |/users/**| D[User Service]
     style A fill:#667eea,color:white
     style B fill:#764ba2,color:white
     style C fill:#f093fb,color:black
-    style E fill:#4facfe,color:white
+    style E fill:#4facfe,color:black
+    style D fill:#6767FF,color:black
     style F fill:#00f2fe,color:black
 ```
 ## 🏗️ Architecture
