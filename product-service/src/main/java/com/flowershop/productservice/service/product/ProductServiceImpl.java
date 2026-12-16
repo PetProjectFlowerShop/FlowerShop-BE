@@ -58,6 +58,7 @@ public class ProductServiceImpl implements ProductService {
     public ProductResponse getProductById(Long id) {
         Product product = productRepository.findById(id).orElseThrow(() ->
             new NotFoundException(APIErrorMessage.PRODUCT_NOT_FOUND_BY_ID.getMessage(id)));
+        checkAvailability(product);
         ProductResponse response = productMapper.convertProductToProductResponse(product);
         response.setColors(convertColorsToColorDtos(product.getColors()));
         response.setFlowerTypes(convertFlowerTypesToFlowerTypeDtos(product.getFlowerTypes()));
@@ -117,6 +118,7 @@ public class ProductServiceImpl implements ProductService {
                 .INSUFFICIENT_STOCK_EXCEPTION.getMessage(product.getId(), quantity, product.getQuantity()));
         }
         product.setQuantity(currentQuantity);
+        checkAvailability(product);
         productRepository.save(product);
     }
 
@@ -166,5 +168,12 @@ public class ProductServiceImpl implements ProductService {
     private BouquetType fetchBouquetType(Long bouquetTypeId) {
         return bouquetTypeRepository.findById(bouquetTypeId)
             .orElseThrow(() -> new NotFoundException(APIErrorMessage.BOUQUET_TYPE_NOT_FOUND_BY_ID.getMessage(bouquetTypeId)));
+    }
+
+    private void checkAvailability(Product product) {
+        if (product.getQuantity() == 0) {
+            product.setIsAvailable(false);
+            productRepository.save(product);
+        }
     }
 }
